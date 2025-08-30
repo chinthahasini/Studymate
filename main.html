@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StudyMate with IBM Watson AI - Advanced Learning Platform</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .gradient-bg { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        .card-hover { transition: all 0.3s ease; }
+        .card-hover:hover { transform: translateY(-2px); box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+        .ai-pulse { animation: pulse 2s infinite; }
+        .typing-animation { 
+            border-right: 2px solid #3B82F6; 
+            animation: typing 0.5s steps(1) infinite; 
+        }
+        @keyframes typing {
+            0%, 50% { border-color: transparent; }
+            51%, 100% { border-color: #3B82F6; }
+        }
+        .progress-ring {
+            transform: rotate(-90deg);
+        }
+        .question-card {
+            min-height: 200px;
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+        }
+    </style>
+</head>
+<body class="bg-gray-50 font-sans">
+    <!-- Header Section -->
+    <header class="gradient-bg text-white py-8">
+        <div class="container mx-auto px-6">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-4">
+                    <div class="ai-pulse">
+                        <i class="fas fa-brain text-4xl"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-4xl font-bold">StudyMate AI</h1>
+                        <p class="text-xl opacity-90">Powered by IBM Watson Language Models</p>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-6">
+                    <div class="text-center">
+                        <div class="text-2xl font-bold" id="currentScore">0</div>
+                        <div class="text-sm opacity-75">Score</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-2xl font-bold" id="studyStreak">1</div>
+                        <div class="text-sm opacity-75">Day Streak</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-2xl font-bold" id="aiConfidence">95%</div>
+                        <div class="text-sm opacity-75">AI Confidence</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <div class="container mx-auto px-6 py-8">
+        <!-- AI Status Panel -->
+        <div class="bg-white rounded-lg shadow-lg p-6 mb-8 card-hover">
+            <div class="flex items-center space-x-4 mb-4">
+                <i class="fas fa-robot text-3xl text-blue-600"></i>
+                <div>
+                    <h3 class="text-xl font-bold text-gray-800">IBM Watson AI Assistant</h3>
+                    <p class="text-gray-600">Adaptive learning powered by advanced language models</p>
+                </div>
+                <div class="ml-auto">
+                    <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-green-100 text-green-800">
+                        <span class="w-2 h-2 mr-2 bg-green-500 rounded-full animate-pulse"></span>
+                        Active
+                    </span>
+                </div>
+            </div>
+            <div class="bg-blue-50 border-l-4 border-blue-400 p-4 rounded">
+                <div id="aiInsight" class="text-blue-800 typing-animation">
+                    Analyzing your learning patterns to optimize question difficulty...
+                </div>
+            </div>
+        </div>
+
+        <!-- Study Mode Selection -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+            <div class="bg-white rounded-lg shadow-lg p-6 card-hover cursor-pointer" onclick="setStudyMode('adaptive')">
+                <div class="text-center">
+                    <i class="fas fa-chart-line text-4xl text-purple-600 mb-4"></i>
+                    <h3 class="text-xl font-bold mb-2">Adaptive Learning</h3>
+                    <p class="text-gray-600">AI adjusts difficulty based on your performance</p>
+                </div>
+            </div>
+            <div class="bg-white rounded-lg shadow-lg p-6 card-hover cursor-pointer" onclick="setStudyMode('generate')">
+                <div class="text-center">
+                    <i class="fas fa-magic text-4xl text-green-600 mb-4"></i>
+                    <h3 class="text-xl font-bold mb-2">AI Question Generator</h3>
+                    <p class="text-gray-600">Generate questions from any topic instantly</p>
+                </div>
+            </div>
+            <div class="bg-white rounded-lg shadow-lg p-6 card-hover cursor-pointer" onclick="setStudyMode('review')">
+                <div class="text-center">
+                    <i class="fas fa-graduation-cap text-4xl text-blue-600 mb-4"></i>
+                    <h3 class="text-xl font-bold mb-2">Smart Review</h3>
+                    <p class="text-gray-600">Focus on areas that need improvement</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Study Interface -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <!-- Main Study Area -->
+            <div class="lg:col-span-2">
+                <!-- Progress Overview -->
+                <div class="bg-white rounded-lg shadow-lg p-6 mb-6">
+                    <div class="flex items-center justify-between mb-6">
+                        <h3 class="text-2xl font-bold text-gray-800">Learning Progress</h3>
+                        <div class="flex items-center space-x-2">
+                            <span class="text-sm text-gray-500">Powered by</span>
+                            <span class="text-blue-600 font-bold">IBM Watson</span>
+                        </div>
+                    </div>
+                    
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+                        <div class="text-center">
+                            <div class="text-3xl font-bold text-blue-600" id="questionsAnswered">127</div>
+                            <div class="text-sm text-gray-500">Questions Answered</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-3xl font-bold text-green-600" id="accuracyRate">87%</div>
+                            <div class="text-sm text-gray-500">Accuracy Rate</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-3xl font-bold text-purple-600" id="learningRate">+15%</div>
+                            <div class="text-sm text-gray-500">Learning Rate</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-3xl font-bold text-orange-600" id="studyTime">2.5h</div>
+                            <div class="text-sm text-gray-500">Study Time</div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-gray-200 rounded-full h-4 mb-2">
+                        <div class="bg-gradient-to-r from-blue-500 to-purple-600 h-4 rounded-full transition-all duration-500" style="width: 73%" id="overallProgress"></div>
+                    </div>
+                    <div class="text-sm text-gray-600 text-center">Overall Mastery: 73%</div>
+                </div>
+
+                <!-- Question Card -->
+                <div class="bg-white rounded-lg shadow-lg p-8 mb-6 question-card">
+                    <div class="flex items-center justify-between mb-6">
+                        <div class="flex items-center space-x-2">
+                            <span class="bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-sm font-medium" id="questionTopic">Mathematics</span>
+                            <span class="bg-green-100 text-green-800 px-3 py-1 rounded-full text-sm font-medium" id="difficultyLevel">Adaptive</span>
+                        </div>
+                        <div class="text-sm text-gray-500">
+                            Question <span id="currentQuestion">8</span> of <span id="totalQuestions">15</span>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-8">
+                        <h2 class="text-2xl font-semibold text-gray-800 mb-4" id="questionText">
+                            What is the derivative of f(x) = 3x² + 2x - 1?
+                        </h2>
+                        
+                        <div class="bg-yellow-50 border-l-4 border-yellow-400 p-4 mb-6">
+                            <div class="flex items-start">
+                                <i class="fas fa-lightbulb text-yellow-600 mt-1 mr-3"></i>
+                                <div>
+                                    <h4 class="text-sm font-bold text-yellow-800">AI Hint</h4>
+                                    <p class="text-yellow-700" id="aiHint">
+                                        Remember the power rule: for f(x) = ax^n, the derivative is f'(x) = n·ax^(n-1)
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="space-y-3">
+                            <div class="flex items-center p-4 border-2 border-gray-200 rounded-lg cursor-pointer hover:border-blue-400 transition-colors" onclick="selectAnswer(0)">
+                                <input type="radio" name="answer" value="0" class="mr-4">
+                                <span>f'(x) = 6x + 2</span>
+                            </div>
+                            <div class="flex items-center p-4 border-2 border-gray-200 rounded-lg cursor-pointer hover:border-blue-400 transition-colors" onclick="selectAnswer(1)">
+                                <input type="radio" name="answer" value="1" class="mr-4">
+                                <span>f'(x) = 3x + 2</span>
+                            </div>
+                            <div class="flex items-center p-4 border-2 border-gray-200 rounded-lg cursor-pointer hover:border-blue-400 transition-colors" onclick="selectAnswer(2)">
+                                <input type="radio" name="answer" value="2" class="mr-4">
+                                <span>f'(x) = 6x² + 2x</span>
+                            </div>
+                            <div class="flex items-center p-4 border-2 border-gray-200 rounded-lg cursor-pointer hover:border-blue-400 transition-colors" onclick="selectAnswer(3)">
+                                <input type="radio" name="answer" value="3" class="mr-4">
+                                <span>f'(x) = 9x² + 4x - 1</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="flex justify-between items-center">
+                        <button class="bg-gray-500 text-white px-6 py-3 rounded-lg hover:bg-gray-600 transition-colors" onclick="skipQuestion()">
+                            <i class="fas fa-forward mr-2"></i>Skip
+                        </button>
+                        <button class="bg-blue-600 text-white px-8 py-3 rounded-lg hover:bg-blue-700 transition-colors" onclick="submitAnswer()">
+                            <i class="fas fa-check mr-2"></i>Submit Answer
+                        </button>
+                        <button class="bg-yellow-500 text-white px-6 py-3 rounded-lg hover:bg-yellow-600 transition-colors" onclick="getAIExplanation()">
+                            <i class="fas fa-robot mr-2"></i>AI Help
+                        </button>
+                    </div>
+                </div>
+
+                <!-- AI Feedback Panel -->
+                <div class="bg-white rounded-lg shadow-lg p-6 hidden" id="feedbackPanel">
+                    <div class="flex items-center mb-4">
+                        <i class="fas fa-brain text-2xl text-blue-600 mr-3"></i>
+                        <h3 class="text-xl font-bold">AI Analysis & Feedback</h3>
+                    </div>
+                    <div class="space-y-4">
+                        <div class="bg-green-50 border-l-4 border-green-400 p-4">
+                            <h4 class="font-bold text-green-800">Correct!</h4>
+                            <p class="text-green-700" id="correctFeedback">
+                                Excellent work! You applied the power rule correctly. The derivative of 3x² is 6x, and the derivative of 2x is 2.
+                            </p>
+                        </div>
+                        <div class="bg-blue-50 border-l-4 border-blue-400 p-4">
+                            <h4 class="font-bold text-blue-800">Learning Insight</h4>
+                            <p class="text-blue-700" id="learningInsight">
+                                Your response time suggests strong understanding of derivatives. Consider practicing integration next to reinforce calculus concepts.
+                            </p>
+                        </div>
+                        <div class="bg-purple-50 border-l-4 border-purple-400 p-4">
+                            <h4 class="font-bold text-purple-800">Adaptive Recommendation</h4>
+                            <p class="text-purple-700" id="adaptiveRec">
+                                Based on your performance, I'm increasing the difficulty level to challenge you further with composite functions.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sidebar -->
+            <div class="space-y-6">
+                <!-- AI Learning Analytics -->
+                <div class="bg-white rounded-lg shadow-lg p-6">
+                    <h3 class="text-xl font-bold mb-4 flex items-center">
+                        <i class="fas fa-chart-pie text-blue-600 mr-2"></i>
+                        Learning Analytics
+                    </h3>
+                    <div style="height: 300px;">
+                        <canvas id="progressChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Knowledge Map -->
+                <div class="bg-white rounded-lg shadow-lg p-6">
+                    <h3 class="text-xl font-bold mb-4 flex items-center">
+                        <i class="fas fa-sitemap text-green-600 mr-2"></i>
+                        Knowledge Map
+                    </h3>
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="text-sm">Calculus Basics</span>
+                            <div class="flex items-center">
+                                <div class="w-20 bg-gray-200 rounded-full h-2 mr-2">
+                                    <div class="bg-green-500 h-2 rounded-full" style="width: 90%"></div>
+                                </div>
+                                <span class="text-xs text-green-600">90%</span>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-sm">Derivatives</span>
+                            <div class="flex items-center">
+                                <div class="w-20 bg-gray-200 rounded-full h-2 mr-2">
+                                    <div class="bg-blue-500 h-2 rounded-full" style="width: 75%"></div>
+                                </div>
+                                <span class="text-xs text-blue-600">75%</span>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-sm">Integration</span>
+                            <div class="flex items-center">
+                                <div class="w-20 bg-gray-200 rounded-full h-2 mr-2">
+                                    <div class="bg-yellow-500 h-2 rounded-full" style="width: 45%"></div>
+                                </div>
+                                <span class="text-xs text-yellow-600">45%</span>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-sm">Limits</span>
+                            <div class="flex items-center">
+                                <div class="w-20 bg-gray-200 rounded-full h-2 mr-2">
+                                    <div class="bg-red-500 h-2 rounded-full" style="width: 30%"></div>
+                                </div>
+                                <span class="text-xs text-red-600">30%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- AI Study Recommendations -->
+                <div class="bg-white rounded-lg shadow-lg p-6">
+                    <h3 class="text-xl font-bold mb-4 flex items-center">
+                        <i class="fas fa-lightbulb text-yellow-600 mr-2"></i>
+                        AI Recommendations
+                    </h3>
+                    <div class="space-y-4">
+                        <div class="bg-blue-50 p-4 rounded-lg">
+                            <h4 class="font-bold text-blue-800 text-sm mb-2">Focus Area</h4>
+                            <p class="text-blue-700 text-sm">Practice more integration problems to strengthen your calculus foundation.</p>
+                        </div>
+                        <div class="bg-green-50 p-4 rounded-lg">
+                            <h4 class="font-bold text-green-800 text-sm mb-2">Strength</h4>
+                            <p class="text-green-700 text-sm">Excellent grasp of basic derivative rules. Ready for advanced topics.</p>
+                        </div>
+                        <div class="bg-purple-50 p-4 rounded-lg">
+                            <h4 class="font-bold text-purple-800 text-sm mb-2">Next Steps</h4>
+                            <p class="text-purple-700 text-sm">Consider exploring applications of derivatives in real-world problems.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Study Statistics -->
+                <div class="bg-white rounded-lg shadow-lg p-6">
+                    <h3 class="text-xl font-bold mb-4 flex items-center">
+                        <i class="fas fa-trophy text-orange-600 mr-2"></i>
+                        Achievements
+                    </h3>
+                    <div class="space-y-3">
+                        <div class="flex items-center space-x-3">
+                            <i class="fas fa-medal text-gold text-yellow-500"></i>
+                            <div>
+                                <div class="font-bold text-sm">Calculus Master</div>
+                                <div class="text-xs text-gray-600">Solved 50 calculus problems</div>
+                            </div>
+                        </div>
+                        <div class="flex items-center space-x-3">
+                            <i class="fas fa-fire text-orange-500"></i>
+                            <div>
+                                <div class="font-bold text-sm">Study Streak</div>
+                                <div class="text-xs text-gray-600">7 days in a row</div>
+                            </div>
+                        </div>
+                        <div class="flex items-center space-x-3">
+                            <i class="fas fa-star text-blue-500"></i>
+                            <div>
+                                <div class="font-bold text-sm">AI Collaboration</div>
+                                <div class="text-xs text-gray-600">Used AI help effectively</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- AI Question Generator Section -->
+        <div class="bg-white rounded-lg shadow-lg p-8 mt-8">
+            <div class="flex items-center justify-between mb-6">
+                <h2 class="text-2xl font-bold flex items-center">
+                    <i class="fas fa-magic text-purple-600 mr-3"></i>
+                    AI Question Generator
+                </h2>
+                <span class="bg-purple-100 text-purple-800 px-3 py-1 rounded-full text-sm font-medium">
+                    IBM Watson Powered
+                </span>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div>
+                    <label class="block text-sm font-bold text-gray-700 mb-2">Enter Topic or Upload Content</label>
+                    <textarea 
+                        id="topicInput" 
+                        class="w-full p-4 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" 
+                        rows="4" 
+                        placeholder="Enter any topic (e.g., 'Photosynthesis', 'World War II', 'Python Programming') or paste text content..."
+                    >Quantum mechanics and wave-particle duality in modern physics</textarea>
+                    
+                    <div class="flex items-center space-x-4 mt-4">
+                        <button class="bg-purple-600 text-white px-6 py-3 rounded-lg hover:bg-purple-700 transition-colors" onclick="generateQuestions()">
+                            <i class="fas fa-cog fa-spin mr-2 hidden" id="generateSpinner"></i>
+                            <i class="fas fa-magic mr-2" id="generateIcon"></i>
+                            Generate Questions
+                        </button>
+                        <select class="border border-gray-300 rounded-lg px-4 py-3" id="questionCount">
+                            <option value="5">5 Questions</option>
+                            <option value="10" selected>10 Questions</option>
+                            <option value="15">15 Questions</option>
+                            <option value="20">20 Questions</option>
+                        </select>
+                        <select class="border border-gray-300 rounded-lg px-4 py-3" id="questionType">
+                            <option value="mixed">Mixed Types</option>
+                            <option value="multiple-choice">Multiple Choice</option>
+                            <option value="true-false">True/False</option>
+                            <option value="short-answer">Short Answer</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div>
+                    <h4 class="text-lg font-bold mb-3">AI Generation Status</h4>
+                    <div class="bg-gray-50 rounded-lg p-4">
+                        <div class="flex items-center space-x-3 mb-3">
+                            <div class="w-3 h-3 bg-green-500 rounded-full animate-pulse"></div>
+                            <span class="text-sm">Watson NLP Model: Active</span>
+                        </div>
+                        <div class="flex items-center space-x-3 mb-3">
+                            <div class="w-3 h-3 bg-blue-500 rounded-full animate-pulse"></div>
+                            <span class="text-sm">Content Analysis: Ready</span>
+                        </div>
+                        <div class="flex items-center space-x-3">
+                            <div class="w-3 h-3 bg-purple-500 rounded-full animate-pulse"></div>
+                            <span class="text-sm">Question Generation: Standby</span>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-4">
+                        <h5 class="font-bold text-sm mb-2">Generated Question Preview:</h5>
+                        <div class="bg-blue-50 border-l-4 border-blue-400 p-3 text-sm">
+                            <strong>Q:</strong> Which phenomenon demonstrates the wave-particle duality of light?<br>
+                            <strong>A:</strong> The double-slit experiment shows light behaving as both wave and particle.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Performance Dashboard -->
+        <div class="bg-white rounded-lg shadow-lg p-8 mt-8">
+            <h2 class="text-2xl font-bold mb-6 flex items-center">
+                <i class="fas fa-tachometer-alt text-green-600 mr-3"></i>
+                Performance Dashboard
+            </h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div>
+                    <h3 class="text-lg font-bold mb-4">Learning Curve Analysis</h3>
+                    <div style="height: 300px;">
+                        <canvas id="learningCurveChart"></canvas>
+                    </div>
+                </div>
+                
+                <div>
+                    <h3 class="text-lg font-bold mb-4">Subject Mastery Radar</h3>
+                    <div style="height: 300px;">
+                        <canvas id="radarChart"></canvas>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mt-8 grid grid-cols-2 md:grid-cols-4 gap-6">
+                <div class="text-center p-4 bg-blue-50 rounded-lg">
+                    <div class="text-3xl font-bold text-blue-600">2.3x</div>
+                    <div class="text-sm text-gray-600">Learning Speed Increase</div>
+                </div>
+                <div class="text-center p-4 bg-green-50 rounded-lg">
+                    <div class="text-3xl font-bold text-green-600">94%</div>
+                    <div class="text-sm text-gray-600">Retention Rate</div>
+                </div>
+                <div class="text-center p-4 bg-purple-50 rounded-lg">
+                    <div class="text-3xl font-bold text-purple-600">156</div>
+                    <div class="text-sm text-gray-600">Concepts Mastered</div>
+                </div>
+                <div class="text-center p-4 bg-orange-50 rounded-lg">
+                    <div class="text-3xl font-bold text-orange-600">A+</div>
+                    <div class="text-sm text-gray-600">AI Predicted Grade</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="mt-12 text-center text-gray-600">
+            <div class="border-t pt-8">
+                <p class="mb-2">
+                    <strong>StudyMate AI</strong> - Advanced Learning Platform powered by IBM Watson Language Models
+                </p>
+                <p class="text-sm">
+                    Features: Adaptive Learning • AI Question Generation • Intelligent Feedback • Performance Analytics • Natural Language Processing
+                </p>
+                <div class="flex justify-center items-center space-x-4 mt-4">
+                    <span class="flex items-center">
+                        <i class="fas fa-brain text-blue-600 mr-2"></i>
+                        IBM Watson NLP
+                    </span>
+                    <span class="flex items-center">
+                        <i class="fas fa-chart-line text-green-600 mr-2"></i>
+                        Machine Learning
+                    </span>
+                    <span class="flex items-center">
+                        <i class="fas fa-robot text-purple-600 mr-2"></i>
+                        AI-Powered Education
+                    </span>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        // Application State
+        let currentStudyMode = 'adaptive';
+        let selectedAnswerIndex = -1;
+        let questionCounter = 8;
+        let totalQuestions = 15;
+        let score = 127;
+        let currentQuestion = {
+            text: "What is the derivative of f(x) = 3x² + 2x - 1?",
+            answers: ["f'(x) = 6x + 2", "f'(x) = 3x + 2", "f'(x) = 6x² + 2x", "f'(x) = 9x² + 4x - 1"],
+            correct: 0,
+            topic: "Calculus - Derivatives",
+            difficulty: "Intermediate"
+        };
+
+        // Initialize Charts
+        function initializeCharts() {
+            // Progress Chart
+            const progressCtx = document.getElementById('progressChart').getContext('2d');
+            new Chart(progressCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Mastered', 'Learning', 'Not Started'],
+                    datasets: [{
+                        data: [73, 19, 8],
+                        backgroundColor: ['#10B981', '#F59E0B', '#EF4444'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+
+            // Learning Curve Chart
+            const learningCtx = document.getElementById('learningCurveChart').getContext('2d');
+            new Chart(learningCtx, {
+                type: 'line',
+                data: {
+                    labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4', 'Week 5', 'Week 6'],
+                    datasets: [{
+                        label: 'Performance Score',
+                        data: [45, 52, 61, 68, 78, 87],
+                        borderColor: '#3B82F6',
+                        backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }, {
+                        label: 'AI Predicted',
+                        data: [48, 55, 63, 71, 79, 85],
+                        borderColor: '#10B981',
+                        borderDash: [5, 5],
+                        tension: 0.4,
+                        fill: false
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'top'
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100
+                        }
+                    }
+                }
+            });
+
+            // Radar Chart
+            const radarCtx = document.getElementById('radarChart').getContext('2d');
+            new Chart(radarCtx, {
+                type: 'radar',
+                data: {
+                    labels: ['Mathematics', 'Physics', 'Chemistry', 'Biology', 'History', 'Literature'],
+                    datasets: [{
+                        label: 'Current Level',
+                        data: [87, 73, 65, 58, 82, 76],
+                        borderColor: '#8B5CF6',
+                        backgroundColor: 'rgba(139, 92, 246, 0.2)',
+                        pointBackgroundColor: '#8B5CF6'
+                    }, {
+                        label: 'Target Level',
+                        data: [95, 85, 80, 75, 90, 85],
+                        borderColor: '#10B981',
+                        backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                        pointBackgroundColor: '#10B981'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        r: {
+                            beginAtZero: true,
+                            max: 100
+                        }
+                    }
+                }
+            });
+        }
+
+        // Study Mode Functions
+        function setStudyMode(mode) {
+            currentStudyMode = mode;
+            updateAIInsight(mode);
+            
+            // Visual feedback
+            document.querySelectorAll('.card-hover').forEach(card => {
+                card.classList.remove('ring-2', 'ring-blue-500');
+            });
+            event.currentTarget.classList.add('ring-2', 'ring-blue-500');
+
+            setTimeout(() => {
+                event.currentTarget.classList.remove('ring-2', 'ring-blue-500');
+            }, 2000);
+        }
+
+        function updateAIInsight(mode) {
+            const insights = {
+                'adaptive': 'Switching to adaptive mode. AI will analyze your responses to optimize question difficulty in real-time.',
+                'generate': 'AI Question Generator activated. Watson NLP is ready to create custom questions from any topic you provide.',
+                'review': 'Smart Review mode enabled. Focusing on your weakest areas based on previous performance data.'
+            };
+            
+            const insightElement = document.getElementById('aiInsight');
+            insightElement.textContent = insights[mode] || 'AI system ready for learning optimization.';
+        }
+
+        // Question Functions
+        function selectAnswer(index) {
+            // Clear previous selections
+            document.querySelectorAll('input[name="answer"]').forEach(input => {
+                input.checked = false;
+                input.parentElement.classList.remove('border-blue-500', 'bg-blue-50');
+            });
+            
+            // Select current answer
+            const selectedInput = document.querySelector(input[name="answer"][value="${index}"]);
+            selectedInput.checked = true;
+            selectedInput.parentElement.classList.add('border-blue-500', 'bg-blue-50');
+            selectedAnswerIndex = index;
+        }
+
+        function submitAnswer() {
+            if (selectedAnswerIndex === -1) {
+                alert('Please select an answer before submitting.');
+                return;
+            }
+
+            const isCorrect = selectedAnswerIndex === currentQuestion.correct;
+            showFeedback(isCorrect);
+            
+            // Update statistics
+            if (isCorrect) {
+                score++;
+                document.getElementById('currentScore').textContent = score;
+            }
+            
+            // Move to next question after delay
+            setTimeout(() => {
+                nextQuestion();
+            }, 3000);
+        }
+
+        function skipQuestion() {
+            showFeedback(false, true);
+            setTimeout(() => {
+                nextQuestion();
+            }, 2000);
+        }
+
+        function getAIExplanation() {
+            const explanations = [
+                "Using the power rule for derivatives: d/dx[x^n] = n·x^(n-1). For f(x) = 3x² + 2x - 1, we get f'(x) = 6x + 2.",
+                "The chain rule applies when you have composite functions. In this case, we're dealing with polynomial terms.",
+                "Remember that the derivative of a constant is 0, so the -1 term disappears in the derivative.",
+                "This is a fundamental calculus concept that builds toward more complex differentiation rules."
+            ];
+            
+            const randomExplanation = explanations[Math.floor(Math.random() * explanations.length)];
+            
+            // Update AI hint
+            document.getElementById('aiHint').innerHTML = <strong>Detailed Explanation:</strong> ${randomExplanation};
+            
+            // Show temporary AI thinking animation
+            const aiHint = document.getElementById('aiHint');
+            aiHint.classList.add('typing-animation');
+            setTimeout(() => {
+                aiHint.classList.remove('typing-animation');
+            }, 2000);
+        }
+
+        function showFeedback(isCorrect, isSkipped = false) {
+            const feedbackPanel = document.getElementById('feedbackPanel');
+            feedbackPanel.classList.remove('hidden');
+            
+            if (isSkipped) {
+                document.getElementById('correctFeedback').innerHTML = 
+                    '<h4 class="font-bold text-yellow-800">Question Skipped</h4><p class="text-yellow-700">The correct answer was: f\'(x) = 6x + 2. Review the power rule for better understanding.</p>';
+                document.getElementById('correctFeedback').parentElement.className = 'bg-yellow-50 border-l-4 border-yellow-400 p-4';
+            } else if (isCorrect) {
+                document.getElementById('correctFeedback').innerHTML = 
+                    '<h4 class="font-bold text-green-800">Correct!</h4><p class="text-green-700">Excellent work! You applied the power rule correctly.</p>';
+                document.getElementById('correctFeedback').parentElement.className = 'bg-green-50 border-l-4 border-green-400 p-4';
+            } else {
+                document.getElementById('correctFeedback').innerHTML = 
+                    '<h4 class="font-bold text-red-800">Incorrect</h4><p class="text-red-700">The correct answer is f\'(x) = 6x + 2. Remember the power rule: d/dx[ax^n] = n·ax^(n-1).</p>';
+                document.getElementById('correctFeedback').parentElement.className = 'bg-red-50 border-l-4 border-red-400 p-4';
+            }
+            
+            // Update learning insight based on performance
+            const insights = [
+                "Your response pattern suggests strong analytical thinking. Consider exploring advanced calculus topics.",
+                "AI detected hesitation in derivative problems. Additional practice with basic rules recommended.",
+                "Excellent progress! Your mathematical reasoning has improved by 15% this session.",
+                "Pattern recognition shows you excel at polynomial derivatives. Ready for trigonometric functions."
+            ];
+            
+            document.getElementById('learningInsight').textContent = insights[Math.floor(Math.random() * insights.length)];
+            
+            // Scroll to feedback
+            feedbackPanel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        function nextQuestion() {
+            // Hide feedback panel
+            document.getElementById('feedbackPanel').classList.add('hidden');
+            
+            // Reset answer selection
+            selectedAnswerIndex = -1;
+            document.querySelectorAll('input[name="answer"]').forEach(input => {
+                input.checked = false;
+                input.parentElement.classList.remove('border-blue-500', 'bg-blue-50');
+            });
+            
+            // Update question counter
+            questionCounter++;
+            if (questionCounter <= totalQuestions) {
+                document.getElementById('currentQuestion').textContent = questionCounter;
+                
+                // Generate new question (mock)
+                generateNewQuestion();
+                
+                // Update progress bar
+                const progressPercent = (questionCounter - 1) / totalQuestions * 100;
+                document.getElementById('overallProgress').style.width = ${progressPercent}%;
+            } else {
+                showQuizCompletion();
+            }
+        }
+
+        function generateNewQuestion() {
+            const questions = [
+                {
+                    text: "What is the integral of 2x dx?",
+                    answers: ["x² + C", "2x² + C", "x²", "2x + C"],
+                    correct: 0,
+                    topic: "Calculus - Integration",
+                    difficulty: "Beginner"
+                },
+                {
+                    text: "Which law states that energy cannot be created or destroyed?",
+                    answers: ["Newton's First Law", "Law of Conservation of Energy", "Boyle's Law", "Ohm's Law"],
+                    correct: 1,
+                    topic: "Physics - Energy",
+                    difficulty: "Intermediate"
+                },
+                {
+                    text: "What is the chemical formula for glucose?",
+                    answers: ["C₆H₁₂O₆", "C₁₂H₂₂O₁₁", "CH₄", "H₂O"],
+                    correct: 0,
+                    topic: "Chemistry - Organic",
+                    difficulty: "Beginner"
+                }
+            ];
+            
+            const randomQuestion = questions[Math.floor(Math.random() * questions.length)];
+            currentQuestion = randomQuestion;
+            
+            // Update UI
+            document.getElementById('questionText').textContent = randomQuestion.text;
+            document.getElementById('questionTopic').textContent = randomQuestion.topic;
+            document.getElementById('difficultyLevel').textContent = randomQuestion.difficulty;
+            
+            // Update answer options
+            const answerElements = document.querySelectorAll('input[name="answer"]');
+            answerElements.forEach((input, index) => {
+                const span = input.nextElementSibling;
+                span.textContent = randomQuestion.answers[index] || '';
+            });
+            
+            // Update AI hint
+            const hints = [
+                "Consider the fundamental theorem of calculus and how integration is the reverse of differentiation.",
+                "Think about the fundamental principles of thermodynamics and conservation laws in physics.",
+                "Remember that glucose is a simple sugar and its molecular formula reflects six carbon atoms."
+            ];
+            
+            document.getElementById('aiHint').textContent = hints[Math.floor(Math.random() * hints.length)];
+        }
+
+        function generateQuestions() {
+            const topic = document.getElementById('topicInput').value;
+            const count = document.getElementById('questionCount').value;
+            const type = document.getElementById('questionType').value;
+            
+            if (!topic.trim()) {
+                alert('Please enter a topic to generate questions.');
+                return;
+            }
+            
+            // Show loading state
+            document.getElementById('generateSpinner').classList.remove('hidden');
+            document.getElementById('generateIcon').classList.add('hidden');
+            
+            // Simulate AI generation
+            setTimeout(() => {
+                alert(AI Generated ${count} ${type} questions about "${topic}"!\n\nSample Question:\n"What is the fundamental principle behind ${topic}?"\n\nQuestions have been added to your study set.);
+                
+                // Reset loading state
+                document.getElementById('generateSpinner').classList.add('hidden');
+                document.getElementById('generateIcon').classList.remove('hidden');
+                
+                // Update statistics
+                const newTotal = parseInt(totalQuestions) + parseInt(count);
+                totalQuestions = newTotal;
+                document.getElementById('totalQuestions').textContent = newTotal;
+            }, 2000);
+        }
+
+        function showQuizCompletion() {
+            const accuracy = Math.round((score / questionCounter) * 100);
+            alert(🎉 Quiz Completed!\n\nFinal Score: ${score}/${questionCounter} (${accuracy}%)\nAI Analysis: Excellent progress in mathematical concepts!\nRecommendation: Continue with advanced calculus topics.);
+            
+            // Reset quiz
+            questionCounter = 1;
+            document.getElementById('currentQuestion').textContent = questionCounter;
+            generateNewQuestion();
+        }
+
+        // Animation and Dynamic Updates
+        function updateDynamicElements() {
+            // Update time-based elements
+            const now = new Date();
+            const timeString = now.toLocaleTimeString();
+            
+            // Simulate real-time AI confidence updates
+            const confidence = Math.floor(Math.random() * 5) + 95;
+            document.getElementById('aiConfidence').textContent = ${confidence}%;
+            
+            // Update AI insights periodically
+            const insights = [
+                "Analyzing learning patterns for optimal question sequencing...",
+                "Processing performance data to adjust difficulty levels...",
+                "Identifying knowledge gaps for targeted practice...",
+                "Optimizing study path based on your learning style...",
+                "Preparing personalized review recommendations..."
+            ];
+            
+            const randomInsight = insights[Math.floor(Math.random() * insights.length)];
+            
+            // Only update if not in typing animation
+            const aiInsightElement = document.getElementById('aiInsight');
+            if (!aiInsightElement.classList.contains('typing-animation')) {
+                aiInsightElement.textContent = randomInsight;
+            }
+        }
+
+        // Initialize Application
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeCharts();
+            
+            // Update dynamic elements every 10 seconds
+            setInterval(updateDynamicElements, 10000);
+            
+            // Initialize first AI insight
+            updateAIInsight('adaptive');
+            
+            // Add keyboard shortcuts
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    submitAnswer();
+                } else if (e.key === ' ' && e.ctrlKey) {
+                    e.preventDefault();
+                    skipQuestion();
+                } else if (e.key === 'h' && e.ctrlKey) {
+                    e.preventDefault();
+                    getAIExplanation();
+                }
+            });
+        });
+
+        // Additional utility functions for enhanced interactivity
+        function animateScore(newScore) {
+            const scoreElement = document.getElementById('currentScore');
+            let currentScore = parseInt(scoreElement.textContent);
+            
+            const increment = newScore > currentScore ? 1 : -1;
+            const interval = setInterval(() => {
+                currentScore += increment;
+                scoreElement.textContent = currentScore;
+                
+                if (currentScore === newScore) {
+                    clearInterval(interval);
+                }
+            }, 50);
+        }
+
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.className = fixed top-4 right-4 p-4 rounded-lg shadow-lg z-50 transition-all duration-300 transform translate-x-full;
+            
+            const colors = {
+                'success': 'bg-green-500 text-white',
+                'error': 'bg-red-500 text-white',
+                'warning': 'bg-yellow-500 text-black',
+                'info': 'bg-blue-500 text-white'
+            };
+            
+            notification.className += ` ${colors[type] || colors.info}`;
+            notification.textContent = message;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.classList.remove('translate-x-full');
+            }, 100);
+            
+            setTimeout(() => {
+                notification.classList.add('translate-x-full');
+                setTimeout(() => {
+                    document.body.removeChild(notification);
+                }, 300);
+            }, 3000);
+        }
+
+        // Simulate periodic AI updates
+        setInterval(() => {
+            if (Math.random() > 0.7) {
+                const messages = [
+                    'AI detected improved response time',
+                    'Learning pattern optimized',
+                    'New study recommendation available',
+                    'Performance milestone achieved'
+                ];
+                showNotification(messages[Math.floor(Math.random() * messages.length)], 'success');
+            }
+        }, 30000);
+    </script>
+</body>
+</html>
